@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Payment Gateway - Admin</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .section { margin-bottom: 30px; border: 1px solid #ccc; padding: 20px; border-radius: 5px; }
+        h2 { margin-top: 0; }
+        input, textarea { width: 100%; padding: 8px; margin-bottom: 10px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .product { border-bottom: 1px solid #eee; padding: 10px 0; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>Crypto Payment Gateway Admin</h1>
+    
+    <div class="section">
+        <h2>Create New Product</h2>
+        <form id="createProductForm">
+            <input type="text" id="name" placeholder="Product Name" required>
+            <textarea id="description" placeholder="Description"></textarea>
+            <input type="number" id="price_usd" placeholder="Price (USD)" step="0.01" required>
+            <input type="text" id="file_url" placeholder="Download URL (after payment)" required>
+            <button type="submit">Create Product</button>
+        </form>
+        <div id="productMessage"></div>
+    </div>
+
+    <div class="section">
+        <h2>Products</h2>
+        <div id="productsList">Loading...</div>
+    </div>
+
+    <div class="section">
+        <h2>Payments</h2>
+        <div id="paymentsList">Loading...</div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        const auth = btoa(`${prompt('Admin username:')}:${prompt('Admin password:')}`);
+
+        async function fetchWithAuth(url, options = {}) {
+            const headers = { ...options.headers, Authorization: `Basic ${auth}` };
+            const response = await fetch(url, { ...options, headers });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        }
+
+        async function loadProducts() {
+            try {
+                const products = await fetchWithAuth(`${API_BASE}/admin/products`);
+                const html = products.map(p => `
+                    <div class="product">
+                        <strong>${p.name}</strong> - $${p.price_usd}<br>
+                        ${p.description ? `<small>${p.description}</small><br>` : ''}
+                        <small>ID: ${p.id}</small>
+                    </div>
+                `).join('');
+                document.getElementById('productsList').innerHTML = html || 'No products';
+            } catch (e) {
+                document.getElementById('productsList').innerHTML = `<span class="error">Failed to load products: ${e.message}</span>`;
+            }
+        }
+
+        async function loadPayments() {
+            // TODO: implement payments endpoint
+            document.getElementById('paymentsList').innerHTML = 'Payments list not yet implemented';
+        }
+
+        document.getElementById('createProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                name: document.getElementById('name').value,
+                description: document.getElementById('description').value,
+                price_usd: parseFloat(document.getElementById('price_usd').value),
+                file_url: document.getElementById('file_url').value
+            };
+            try {
+                const result = await fetchWithAuth(`${API_BASE}/admin/products`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                document.getElementById('productMessage').innerHTML = `<span class="success">Product created with ID: ${result.id}</span>`;
+                form.reset();
+                loadProducts();
+            } catch (error) {
+                document.getElementById('productMessage').innerHTML = `<span class="error">Error: ${error.message}</span>`;
+            }
+        });
+
+        // Initial load
+        loadProducts();
+        loadPayments();
+    </script>
+</body>
+</html>
