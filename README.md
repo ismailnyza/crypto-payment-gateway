@@ -11,6 +11,22 @@ Simple self-hosted payment gateway for digital products that accepts cryptocurre
 - Admin dashboard to manage products and view transactions
 - No KYC, no middlemen
 
+## Deployment
+
+### Railway
+1. Install Railway CLI: `npm i -g @railway/cli`
+2. Login: `railway login`
+3. Link project: `railway link`
+4. Add environment variables (see `.env.example`)
+5. Deploy: `railway up`
+
+### Render
+1. Connect GitHub repository to Render
+2. Use `render.yaml` for configuration
+3. Set environment variables in Render dashboard
+
+See `deploy.sh` for automated script.
+
 ## Tech Stack
 
 - **Backend**: Node.js + Express
